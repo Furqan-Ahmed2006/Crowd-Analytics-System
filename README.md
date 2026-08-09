@@ -1,121 +1,53 @@
-# Crowd Analytics System
+# 🎥 Enterprise Real-Time Crowd Analytics & Footfall Intelligence Engine
 
 ![demo.gif](./demo.gif)
 
-A computer vision project for counting and analyzing crowds in video streams and images. This repository contains the code, models, and utilities used to detect and track people, compute crowd density, and extract useful analytics for safety and planning.
+An enterprise-grade Computer Vision and Spatial Intelligence pipeline powered by **YOLOv8** and **ByteTrack**. This system provides real-time crowd monitoring, persistent unique visitor tracking, dynamic heatmaps, zone-level footfall analytics, and automated overcrowd alerts.
 
-## Table of Contents
+---
 
-- [Features](#features)
-- [Demo](#demo)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-- [Usage](#usage)
-  - [Run on a video file](#run-on-a-video-file)
-  - [Run on a webcam](#run-on-a-webcam)
-- [Project Structure](#project-structure)
-- [Models and Training](#models-and-training)
-- [Evaluation](#evaluation)
-- [Tips and Troubleshooting](#tips-and-troubleshooting)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+## 📸 Project Demonstration
 
-## Features
+The animation above (`demo.gif`) showcases the system in action: tracking unique individuals across multiple dynamic spatial zones, updating real-time heatmaps, and maintaining live event logs.
 
-- People detection and counting in images and videos
-- Multiple model support (e.g. YOLO, Faster R-CNN, custom models)
-- Simple tracking to avoid double counting across frames
-- Crowd density heatmaps and analytics
-- Export results as CSV, JSON, and annotated video
+---
 
-## Demo
+## 🌟 Key Features
 
-The GIF above (demo.gif) shows a short demonstration of detection and counting on a sample video. To include your own demo, add a GIF named `demo.gif` to the repository root or update the path in this README.
+* **🎯 Small & Distant Object Detection:** Optimized high-resolution inference ($1280 \times 720$) with a low confidence threshold (`conf=0.05`), ensuring tiny/faraway individuals in dense crowds are detected and assigned an ID.
+* **🔢 Persistent Unique Visitor Counting:** Set-based track re-identification (`global_unique_ids = set()`) prevents duplicate counts during temporary occlusions or exits, guaranteeing a constantly increasing unique footfall metric.
+* **📊 Spatial Zone Intelligence:** Splits camera streams into custom monitoring regions (**Zone A, Zone B, Zone C**) to record individual zone footfall, monitor growth rates (+N / 10s), and flag overcrowded spots.
+* **🔥 Accumulated Thermal Heatmaps:** Implements a dynamic decay-based ($\delta = 0.990$) accumulation matrix that highlights spatial high-traffic hotspots and choke points in real time.
+* **🚨 Automated Event Auditing:** Real-time event logger captures threshold violations (`ZONE_OVERCROWD_LIMIT = 20`) with clean timestamped alerts and visual HUD notifications.
+* **⚡ Production HUD Overlay:** High-contrast, translucent SaaS HUD rendered using OpenCV alpha blending ($75\%$ opacity) while preserving smooth frame processing.
 
-## Getting Started
+---
+
+## 📊 HUD Metrics & Dashboard Overview
+
+| Metric | Location | Description |
+| :--- | :--- | :--- |
+| **Total Unique Visitors** | Top-Left Panel | Cumulative count of all unique persistent Track IDs recorded across the entire session. |
+| **Live In-Frame Occupancy**| Top-Left Panel | Active headcount visible in the immediate video frame (fluctuates dynamically). |
+| **Density Status** | Top-Left Panel | Real-time density level classification (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`). |
+| **Zone Intelligence** | Top-Right Panel | Identifies *Most Crowded Zone*, *Fastest Growing Zone (+N / 10s)*, and *Safest Zone*. |
+| **System Event Log** | Top-Center Panel | Audit stream capturing zone overcrowd breaches with timestamped `[ALERT]` tags. |
+| **Zone Footfall Panels** | Bottom Panel | Unique cumulative footfall dedicated to Zone A, Zone B, and Zone C. |
+
+---
+
+## 🛠️ Tech Stack
+
+* **Core AI/CV:** Ultralytics YOLOv8s, OpenCV
+* **Tracking Algorithm:** ByteTrack (Multi-Object Tracking)
+* **Data Processing:** Python 3.10+, NumPy, Collections (`deque`, `defaultdict`)
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Python 3.8+
-- pip
-- (Optional) CUDA-enabled GPU and compatible PyTorch for faster inference
+* Python 3.8 or higher
+* Recommended: CUDA-enabled GPU for optimal real-time inference speed
 
-### Installation
-
-1. Clone the repository:
-
-   git clone https://github.com/Furqan-Ahmed2006/Crowd-Analytics-System.git
-   cd Crowd-Analytics-System
-
-2. (Optional) Create and activate a virtual environment:
-
-   python -m venv venv
-   source venv/bin/activate  # macOS / Linux
-   venv\Scripts\activate     # Windows
-
-3. Install dependencies:
-
-   pip install -r requirements.txt
-
-If there is no requirements.txt, install common packages used in this project:
-
-   pip install opencv-python numpy torch torchvision tqdm
-
-## Usage
-
-### Run on a video file
-
-Replace `input.mp4` with your video and `output.mp4` with the desired output file.
-
-   python src/run_detection.py --input input.mp4 --output output.mp4 --model weights/model.pt
-
-Typical arguments:
-- --input: input video or image
-- --output: annotated output path
-- --model: path to model weights
-- --conf: confidence threshold (default 0.4)
-
-### Run on a webcam
-
-   python src/run_detection.py --input 0 --output output.mp4 --model weights/model.pt
-
-This will run the detection on your webcam stream and optionally save the annotated video.
-
-## Project Structure
-
-A suggested layout (paths in this repo may differ):
-
-- src/                # main code for detection, tracking, utils
-- weights/            # pre-trained model weights
-- data/               # sample videos and images
-- notebooks/          # exploratory notebooks
-- requirements.txt    # Python dependencies
-- README.md
-
-## Models and Training
-
-This project supports using pre-trained models for inference and provides scripts to fine-tune or train on custom datasets. Add specifics here for the models you used (architecture, input size, training hyperparameters).
-
-## Evaluation
-
-Provide details on how you evaluated the system, metrics used (precision, recall, mAP, MAE for counting), and example results.
-
-## Tips and Troubleshooting
-
-- If inference is slow, install a CUDA-enabled PyTorch build and run on GPU.
-- For repeated false positives, try tuning the confidence threshold or using NMS settings.
-- Ensure your input frames are properly resized to the model's expected input size.
-
-## Contributing
-
-Contributions are welcome. Please open issues for bugs or feature requests and submit pull requests for proposed changes.
-
-## License
-
-This project is provided under the MIT License. See LICENSE for details.
-
-## Contact
-
-Created by Furqan-Ahmed2006. For questions or collaboration, open an issue or contact me via my GitHub profile.
